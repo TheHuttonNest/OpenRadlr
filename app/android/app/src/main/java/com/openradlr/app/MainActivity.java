@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         String suffix = " OpenRadlr/" + BuildConfig.VERSION_NAME + " (android; build/" + BuildConfig.VERSION_CODE + ")";
         webView.getSettings().setUserAgentString(webView.getSettings().getUserAgentString() + suffix);
         registerPlugin(com.openradlr.app.ride.BackgroundRidePlugin.class);
+        registerPlugin(PelotonSensorsPlugin.class);
         super.load();
         if (BuildConfig.BUNDLED_PREVIEW) com.openradlr.app.preview.BundledPreview.install(bridge);
         // Ride visibility is controlled by SystemBars from the client. Keep edge

@@ -8,6 +8,7 @@ import { renderAndroidAppLink, renderExternalLink } from "./view/externalLink.js
 import { loadAnalytics } from "./analytics.js";
 import { DeviceLog, deviceLogOptions } from "./ble/deviceLog.js";
 import { HeartRateMonitor, PaddleTrainer, SimulatedTrainer, SmartTrainer, canExportRide, couldControlResistance, deviceKind, hasRealPowerSource, isBluetoothAvailable } from "./ble/devices.js";
+import { PelotonTrainer } from "./ble/pelotonTrainer.js";
 import { KnownDevices, grantedDevices, whenInRange } from "./ble/knownDevices.js";
 import { addonsShown, chooseRideMode, connectionHelp, controllerCheck, controllerLine, deviceActions, deviceLine, expectsOtherHalf, heartRateCheck, liveCheck, missingHalfHint, needsDownButton, remapForDown, rideModes } from "./view/deviceSetup.js";
 import { connectController, openController } from "./ble/controllers.js";
@@ -2011,7 +2012,19 @@ function showShiftingSettings() {
  * connect on their own, once they are switched on (#43). Browsers without
  * `getDevices()` get the Reconnect buttons only.
  */
+let connectingLocalTrainer = false;
+
 async function initKnownDevices(kinds = Object.keys(DEVICES)) {
+  if (kinds.includes("trainer") && !app.trainer && !connectingLocalTrainer) {
+    connectingLocalTrainer = true;
+    try {
+      const trainer = await PelotonTrainer.connect();
+      if (trainer && !app.trainer) useTrainer(trainer);
+      else trainer?.disconnect();
+    } finally {
+      connectingLocalTrainer = false;
+    }
+  }
   renderDeviceLines();
   const known = knownDevices.list().filter((entry) => kinds.includes(entry.kind));
   if (!isBluetoothAvailable() || !known.length) return;
